@@ -27,6 +27,7 @@ data "nexus_repository_pypi_proxy" "pypi_org" {
 - `negative_cache` (List of Object) Configuration of the negative cache handling (see [below for nested schema](#nestedatt--negative_cache))
 - `online` (Boolean) Whether this repository accepts incoming requests
 - `proxy` (List of Object) Configuration for the proxy repository (see [below for nested schema](#nestedatt--proxy))
+- `pypi` (List of Object) PyPI-specific proxy configuration (see [below for nested schema](#nestedatt--pypi))
 - `routing_rule` (String) The name of the routing rule assigned to this repository
 - `storage` (List of Object) The storage configuration of the repository (see [below for nested schema](#nestedatt--storage))
 
@@ -91,6 +92,14 @@ Read-Only:
 - `content_max_age` (Number)
 - `metadata_max_age` (Number)
 - `remote_url` (String)
+
+
+<a id="nestedatt--pypi"></a>
+### Nested Schema for `pypi`
+
+Read-Only:
+
+- `index_path` (String)
 
 
 <a id="nestedatt--storage"></a>
