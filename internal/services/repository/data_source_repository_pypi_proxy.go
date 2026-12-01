@@ -22,6 +22,7 @@ func DataSourceRepositoryPypiProxy() *schema.Resource {
 			"http_client":    repositorySchema.DataSourceHTTPClient,
 			"negative_cache": repositorySchema.DataSourceNegativeCache,
 			"proxy":          repositorySchema.DataSourceProxy,
+			"pypi":           repositorySchema.DataSourcePypi,
 			"routing_rule":   repositorySchema.DataSourceRoutingRule,
 			"storage":        repositorySchema.DataSourceStorage,
 		},

@@ -32,6 +32,7 @@ func ResourceRepositoryPypiProxy() *schema.Resource {
 			"http_client":    repositorySchema.ResourceHTTPClient,
 			"negative_cache": repositorySchema.ResourceNegativeCache,
 			"proxy":          repositorySchema.ResourceProxy,
+			"pypi":           repositorySchema.ResourcePypi,
 			"routing_rule":   repositorySchema.ResourceRoutingRule,
 			"storage":        repositorySchema.ResourceStorage,
 		},
@@ -81,6 +82,17 @@ func getPypiProxyRepositoryFromResourceData(resourceData *schema.ResourceData) r
 					PolicyNames: tools.InterfaceSliceToStringSlice(policy_names.(*schema.Set).List()),
 				}
 			}
+		}
+	}
+
+	if pypiList := resourceData.Get("pypi").([]interface{}); len(pypiList) > 0 {
+		// The SDK returns a nil element when every attribute is empty, i.e. index_path = ""
+		indexPath := ""
+		if pypiConfig, ok := pypiList[0].(map[string]interface{}); ok {
+			indexPath = pypiConfig["index_path"].(string)
+		}
+		repo.Pypi = &repository.PyPiProxyAPIRepository{
+			IndexPath: &indexPath,
 		}
 	}
 
@@ -137,6 +149,18 @@ func setPypiProxyRepositoryToResourceData(repo *repository.PypiProxyRepository, 
 
 	if repo.Cleanup != nil {
 		if err := resourceData.Set("cleanup", flattenCleanup(repo.Cleanup)); err != nil {
+			return err
+		}
+	}
+
+	if repo.Pypi != nil {
+		indexPath := ""
+		if v := repo.Pypi.GetIndexPath(); v != nil {
+			indexPath = *v
+		}
+		if err := resourceData.Set("pypi", []interface{}{map[string]interface{}{
+			"index_path": indexPath,
+		}}); err != nil {
 			return err
 		}
 	}

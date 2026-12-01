@@ -14,5 +14,21 @@ resource "nexus_repository_pypi_group" "acceptance" {
 
 	TemplateStringRepositoryPypiProxy = `
 resource "nexus_repository_pypi_proxy" "acceptance" {
-` + TemplateStringProxyRepository
+` + TemplateStringNameOnline +
+		TemplateStringCleanup +
+		TemplateStringHTTPClient +
+		TemplateStringNegativeCache +
+		TemplateStringProxy +
+		TemplateStringRoutingRule +
+		TemplateStringStorage +
+		TemplateStringPypiProxy +
+		TemplateStringEnd
+
+	TemplateStringPypiProxy = `
+{{ if .Pypi }}
+	pypi {
+		index_path = "{{ deref .Pypi.IndexPath }}"
+	}
+{{ end }}
+`
 )

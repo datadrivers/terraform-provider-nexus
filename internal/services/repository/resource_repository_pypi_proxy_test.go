@@ -117,7 +117,52 @@ func TestAccResourceRepositoryPypiProxy(t *testing.T) {
 						resource.TestCheckResourceAttr(resourceName, "storage.0.blob_store_name", repo.Storage.BlobStoreName),
 						resource.TestCheckResourceAttr(resourceName, "storage.0.strict_content_type_validation", strconv.FormatBool(repo.Storage.StrictContentTypeValidation)),
 						resource.TestCheckResourceAttr(resourceName, "routing_rule", *repo.RoutingRule),
+						resource.TestCheckResourceAttr(resourceName, "pypi.0.index_path", "/simple"),
 					),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportStateId:           repo.Name,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"http_client.0.authentication.0.password"},
+			},
+		},
+	})
+}
+
+func TestAccResourceRepositoryPypiProxyIndexPath(t *testing.T) {
+	rootIndexPath := ""
+	customIndexPath := "/simple"
+	repo := testAccResourceRepositoryPypiProxy()
+	repo.Proxy.RemoteURL = "https://pypi.nvidia.com"
+	repo.Pypi = &repository.PyPiProxyAPIRepository{
+		IndexPath: &rootIndexPath,
+	}
+	resourceName := "nexus_repository_pypi_proxy.acceptance"
+
+	repoUpdated := repo
+	repoUpdated.Pypi = &repository.PyPiProxyAPIRepository{
+		IndexPath: &customIndexPath,
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:  func() { acceptance.AccPreCheck(t) },
+		Providers: acceptance.TestAccProviders,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccResourceRepositoryPypiProxyConfig(repo),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "pypi.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "pypi.0.index_path", rootIndexPath),
+				),
+			},
+			{
+				Config: testAccResourceRepositoryPypiProxyConfig(repoUpdated),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "pypi.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "pypi.0.index_path", customIndexPath),
 				),
 			},
 			{
